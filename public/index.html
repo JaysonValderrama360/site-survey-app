@@ -1,0 +1,439 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Engineering Site Survey App - Take notes, record voice, capture media, and organize survey data">
+    <title>Site Survey Pro - Engineering Survey App</title>
+    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+</head>
+<body>
+    <!-- Tutorial Overlay -->
+    <div id="tutorialOverlay" class="tutorial-overlay">
+        <div class="tutorial-content">
+            <div class="tutorial-step active" data-step="1">
+                <div class="tutorial-icon">🎯</div>
+                <h2>Welcome to Site Survey Pro</h2>
+                <p>Your all-in-one engineering site survey companion. Let's take a quick tour of the features.</p>
+                <button class="btn-primary" onclick="tutorialNext()">Start Tour</button>
+                <button class="btn-text" onclick="skipTutorial()">Skip</button>
+            </div>
+            <div class="tutorial-step" data-step="2">
+                <div class="tutorial-icon">📝</div>
+                <h2>Take Notes</h2>
+                <p>Record detailed observations with rich text formatting. Add timestamps automatically.</p>
+                <button class="btn-primary" onclick="tutorialNext()">Next</button>
+            </div>
+            <div class="tutorial-step" data-step="3">
+                <div class="tutorial-icon">🎤</div>
+                <h2>Voice to Text</h2>
+                <p>Record your voice and watch it transcribe into notes instantly. Perfect for hands-free documentation.</p>
+                <button class="btn-primary" onclick="tutorialNext()">Next</button>
+            </div>
+            <div class="tutorial-step" data-step="4">
+                <div class="tutorial-icon">📷</div>
+                <h2>Capture Media</h2>
+                <p>Take photos, record videos, and attach files directly to your survey entries.</p>
+                <button class="btn-primary" onclick="tutorialNext()">Next</button>
+            </div>
+            <div class="tutorial-step" data-step="5">
+                <div class="tutorial-icon">🏷️</div>
+                <h2>Custom Metadata</h2>
+                <p>Create your own metadata fields to track project-specific information.</p>
+                <button class="btn-primary" onclick="tutorialNext()">Next</button>
+            </div>
+            <div class="tutorial-step" data-step="6">
+                <div class="tutorial-icon">☁️</div>
+                <h2>Cloud Ready</h2>
+                <p>Currently stores locally. SharePoint/OneDrive integration coming soon for seamless cloud sync.</p>
+                <button class="btn-primary" onclick="finishTutorial()">Get Started</button>
+            </div>
+        </div>
+        <div class="tutorial-progress">
+            <div class="progress-dot active" data-step="1"></div>
+            <div class="progress-dot" data-step="2"></div>
+            <div class="progress-dot" data-step="3"></div>
+            <div class="progress-dot" data-step="4"></div>
+            <div class="progress-dot" data-step="5"></div>
+            <div class="progress-dot" data-step="6"></div>
+        </div>
+    </div>
+
+    <!-- Help Modal -->
+    <div id="helpModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2><i class="fas fa-question-circle"></i> Help & Shortcuts</h2>
+                <button class="close-btn" onclick="closeModal('helpModal')">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="help-section">
+                    <h3>Keyboard Shortcuts</h3>
+                    <div class="shortcut-grid">
+                        <div class="shortcut"><kbd>Ctrl</kbd> + <kbd>N</kbd> <span>New Survey</span></div>
+                        <div class="shortcut"><kbd>Ctrl</kbd> + <kbd>S</kbd> <span>Save Survey</span></div>
+                        <div class="shortcut"><kbd>Ctrl</kbd> + <kbd>R</kbd> <span>Start Recording</span></div>
+                        <div class="shortcut"><kbd>Ctrl</kbd> + <kbd>P</kbd> <span>Take Photo</span></div>
+                        <div class="shortcut"><kbd>Ctrl</kbd> + <kbd>M</kbd> <span>Add Metadata Field</span></div>
+                        <div class="shortcut"><kbd>?</kbd> <span>Show Help</span></div>
+                    </div>
+                </div>
+                <div class="help-section">
+                    <h3>Quick Tips</h3>
+                    <ul>
+                        <li>Use voice recording for hands-free note taking in the field</li>
+                        <li>Create custom metadata fields for project-specific data</li>
+                        <li>Photos and videos are automatically timestamped</li>
+                        <li>All data is stored locally in your browser</li>
+                        <li>Export surveys as JSON or PDF for sharing</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Navigation -->
+    <nav class="navbar">
+        <div class="nav-brand">
+            <i class="fas fa-hard-hat"></i>
+            <span>Site Survey Pro</span>
+        </div>
+        <div class="nav-tabs">
+            <button class="nav-tab active" data-tab="survey">
+                <i class="fas fa-clipboard-check"></i>
+                <span>Survey</span>
+            </button>
+            <button class="nav-tab" data-tab="surveys">
+                <i class="fas fa-list"></i>
+                <span>My Surveys</span>
+            </button>
+            <button class="nav-tab" data-tab="settings">
+                <i class="fas fa-cog"></i>
+                <span>Settings</span>
+            </button>
+        </div>
+        <div class="nav-actions">
+            <button class="btn-icon" onclick="showHelp()" title="Help">
+                <i class="fas fa-question"></i>
+            </button>
+            <button class="btn-icon" onclick="restartTutorial()" title="Restart Tutorial">
+                <i class="fas fa-graduation-cap"></i>
+            </button>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="main-content">
+        <!-- Survey Tab -->
+        <div id="surveyTab" class="tab-content active">
+            <div class="survey-header">
+                <div class="survey-title-section">
+                    <input type="text" id="surveyTitle" placeholder="Survey Title" class="survey-title-input">
+                    <input type="text" id="surveyLocation" placeholder="Location / Site Address" class="survey-location-input">
+                </div>
+                <div class="survey-actions">
+                    <button class="btn-secondary" onclick="clearSurvey()">
+                        <i class="fas fa-trash"></i> Clear
+                    </button>
+                    <button class="btn-secondary" onclick="exportSurveyToPDF(currentSurvey.id)">
+                        <i class="fas fa-file-pdf"></i> Export PDF
+                    </button>
+                    <button class="btn-primary" onclick="saveSurvey()">
+                        <i class="fas fa-save"></i> Save Survey
+                    </button>
+                </div>
+            </div>
+
+            <div class="survey-grid">
+                <!-- Left Column - Notes & Voice -->
+                <div class="survey-column">
+                    <!-- Notes Section -->
+                    <div class="section-card">
+                        <div class="section-header">
+                            <h3><i class="fas fa-sticky-note"></i> Notes</h3>
+                            <div class="voice-controls">
+                                <button id="recordBtn" class="btn-record" onclick="toggleRecording()">
+                                    <i class="fas fa-microphone"></i>
+                                    <span>Record</span>
+                                </button>
+                                <div id="recordingStatus" class="recording-status hidden">
+                                    <span class="recording-dot"></span>
+                                    <span id="recordingTime">00:00</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="notes-toolbar">
+                            <button onclick="formatText('bold')" title="Bold"><i class="fas fa-bold"></i></button>
+                            <button onclick="formatText('italic')" title="Italic"><i class="fas fa-italic"></i></button>
+                            <button onclick="formatText('underline')" title="Underline"><i class="fas fa-underline"></i></button>
+                            <button onclick="insertTimestamp()" title="Insert Timestamp"><i class="fas fa-clock"></i></button>
+                            <button onclick="clearNotes()" title="Clear"><i class="fas fa-eraser"></i></button>
+                        </div>
+                        <div id="notesEditor" class="notes-editor" contenteditable="true" placeholder="Enter your survey notes here..."></div>
+                        <div class="transcription-status" id="transcriptionStatus"></div>
+                    </div>
+
+                    <!-- Custom Metadata Section -->
+                    <div class="section-card">
+                        <div class="section-header">
+                            <h3><i class="fas fa-tags"></i> Custom Metadata Fields</h3>
+                            <button class="btn-small" onclick="addMetadataField()">
+                                <i class="fas fa-plus"></i> Add Field
+                            </button>
+                        </div>
+                        <div id="metadataFields" class="metadata-fields">
+                            <div class="empty-state">
+                                <i class="fas fa-tag"></i>
+                                <p>No custom fields yet. Click "Add Field" to create metadata fields for your survey.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Right Column - Media -->
+                <div class="survey-column">
+                    <!-- Media Capture Section -->
+                    <div class="section-card">
+                        <div class="section-header">
+                            <h3><i class="fas fa-camera"></i> Media Capture</h3>
+                        </div>
+                        
+                        <!-- Camera Preview -->
+                        <div class="camera-container">
+                            <video id="cameraPreview" class="camera-preview" autoplay playsinline></video>
+                            <div id="cameraPlaceholder" class="camera-placeholder">
+                                <i class="fas fa-camera"></i>
+                                <p>Camera preview will appear here</p>
+                            </div>
+                            <div class="camera-overlay">
+                                <button class="camera-btn" onclick="startCamera()" title="Start Camera">
+                                    <i class="fas fa-video"></i>
+                                </button>
+                                <button class="camera-btn" onclick="takePhoto()" title="Take Photo">
+                                    <i class="fas fa-camera"></i>
+                                </button>
+                                <button class="camera-btn" onclick="toggleVideoRecording()" title="Record Video">
+                                    <i class="fas fa-video-slash" id="videoRecordIcon"></i>
+                                </button>
+                                <button class="camera-btn" onclick="stopCamera()" title="Stop Camera">
+                                    <i class="fas fa-stop"></i>
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- File Upload -->
+                        <div class="file-upload-area" id="fileUploadArea" onclick="document.getElementById('fileInput').click()">
+                            <i class="fas fa-cloud-upload-alt"></i>
+                            <p>Click to upload files or drag & drop</p>
+                            <small>Images, Videos, PDFs, Documents</small>
+                        </div>
+                        <input type="file" id="fileInput" multiple accept="image/*,video/*,.pdf,.doc,.docx,.xls,.xlsx" onchange="handleFileUpload(event)">
+                    </div>
+
+                    <!-- Media Gallery -->
+                    <div class="section-card">
+                        <div class="section-header">
+                            <h3><i class="fas fa-images"></i> Attached Media</h3>
+                            <span id="mediaCount" class="badge">0</span>
+                        </div>
+                        <div id="mediaGallery" class="media-gallery">
+                            <div class="empty-state">
+                                <i class="fas fa-image"></i>
+                                <p>No media attached yet. Take photos, record videos, or upload files.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- My Surveys Tab -->
+        <div id="surveysTab" class="tab-content">
+            <div class="surveys-header">
+                <h2><i class="fas fa-folder-open"></i> My Surveys</h2>
+                <div class="surveys-actions">
+                    <div class="search-box">
+                        <i class="fas fa-search"></i>
+                        <input type="text" id="surveySearch" placeholder="Search surveys..." oninput="searchSurveys()">
+                    </div>
+                    <button class="btn-primary" onclick="newSurvey()">
+                        <i class="fas fa-plus"></i> New Survey
+                    </button>
+                </div>
+            </div>
+            <div id="surveysList" class="surveys-list">
+                <div class="empty-state large">
+                    <i class="fas fa-clipboard-list"></i>
+                    <h3>No Surveys Yet</h3>
+                    <p>Create your first survey to get started</p>
+                    <button class="btn-primary" onclick="newSurvey()">Create Survey</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Settings Tab -->
+        <div id="settingsTab" class="tab-content">
+            <div class="settings-container">
+                <h2><i class="fas fa-cog"></i> Settings</h2>
+                
+                <div class="settings-section">
+                    <h3>General</h3>
+                    <div class="setting-item">
+                        <label>
+                            <input type="checkbox" id="autoSave" checked>
+                            Auto-save surveys
+                        </label>
+                    </div>
+                    <div class="setting-item">
+                        <label>
+                            <input type="checkbox" id="autoTimestamp" checked>
+                            Auto-insert timestamp on new entries
+                        </label>
+                    </div>
+                    <div class="setting-item">
+                        <label>Default Survey Template</label>
+                        <select id="defaultTemplate">
+                            <option value="">None</option>
+                            <option value="site-walk">Site Walk</option>
+                            <option value="inspection">Inspection</option>
+                            <option value="pre-construction">Pre-Construction</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="settings-section">
+                    <h3>Voice Recognition</h3>
+                    <div class="setting-item">
+                        <label>Language</label>
+                        <select id="voiceLanguage">
+                            <option value="en-US">English (US)</option>
+                            <option value="en-GB">English (UK)</option>
+                            <option value="es-ES">Spanish</option>
+                            <option value="fr-FR">French</option>
+                            <option value="de-DE">German</option>
+                        </select>
+                    </div>
+                    <div class="setting-item">
+                        <label>
+                            <input type="checkbox" id="autoPunctuation" checked>
+                            Auto-punctuation
+                        </label>
+                    </div>
+                </div>
+
+                <div class="settings-section">
+                    <h3>Storage</h3>
+                    <div class="storage-info">
+                        <div class="storage-bar">
+                            <div class="storage-used" id="storageUsed" style="width: 0%"></div>
+                        </div>
+                        <p><span id="storageText">0 MB</span> of 5 MB used</p>
+                    </div>
+                    <div class="setting-item">
+                        <button class="btn-secondary" onclick="exportAllData()">
+                            <i class="fas fa-download"></i> Export All Data
+                        </button>
+                        <button class="btn-secondary" onclick="importData()">
+                            <i class="fas fa-upload"></i> Import Data
+                        </button>
+                        <button class="btn-danger" onclick="clearAllData()">
+                            <i class="fas fa-trash"></i> Clear All Data
+                        </button>
+                    </div>
+                </div>
+
+                <div class="settings-section">
+                    <h3>Cloud Integration <span class="badge-beta">Coming Soon</span></h3>
+                    <div class="cloud-options">
+                        <div class="cloud-option disabled">
+                            <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/e/e1/Microsoft_Office_SharePoint_%282019%E2%80%93present%29.svg/220px-Microsoft_Office_SharePoint_%282019%E2%80%93present%29.svg.png" alt="SharePoint" onerror="this.style.display='none'">
+                            <i class="fab fa-microsoft"></i>
+                            <span>SharePoint</span>
+                            <small>Sync surveys to SharePoint document libraries</small>
+                        </div>
+                        <div class="cloud-option disabled">
+                            <i class="fab fa-microsoft"></i>
+                            <span>OneDrive</span>
+                            <small>Store files in your OneDrive</small>
+                        </div>
+                    </div>
+                    <p class="coming-soon-text">Cloud integration features are currently in development.</p>
+                </div>
+
+                <div class="settings-section">
+                    <h3>About</h3>
+                    <p>Site Survey Pro v1.0</p>
+                    <p>Engineering site survey documentation tool</p>
+                    <button class="btn-text" onclick="restartTutorial()">Restart Tutorial</button>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Media Preview Modal -->
+    <div id="mediaModal" class="modal">
+        <div class="modal-content modal-large">
+            <div class="modal-header">
+                <h2 id="mediaModalTitle">Media Preview</h2>
+                <button class="close-btn" onclick="closeModal('mediaModal')">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div id="mediaPreviewContainer"></div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn-secondary" onclick="closeModal('mediaModal')">Close</button>
+                <button class="btn-danger" onclick="deleteCurrentMedia()">
+                    <i class="fas fa-trash"></i> Delete
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Metadata Field Modal -->
+    <div id="metadataModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Add Metadata Field</h2>
+                <button class="close-btn" onclick="closeModal('metadataModal')">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label>Field Name</label>
+                    <input type="text" id="metadataFieldName" placeholder="e.g., Equipment ID, Inspector Name">
+                </div>
+                <div class="form-group">
+                    <label>Field Type</label>
+                    <select id="metadataFieldType" onchange="updateMetadataOptions()">
+                        <option value="text">Text</option>
+                        <option value="number">Number</option>
+                        <option value="date">Date</option>
+                        <option value="select">Dropdown</option>
+                        <option value="checkbox">Checkbox</option>
+                    </select>
+                </div>
+                <div class="form-group" id="metadataOptionsGroup" style="display:none">
+                    <label>Options (comma-separated)</label>
+                    <input type="text" id="metadataFieldOptions" placeholder="Option 1, Option 2, Option 3">
+                </div>
+                <div class="form-group">
+                    <label>
+                        <input type="checkbox" id="metadataRequired">
+                        Required field
+                    </label>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn-secondary" onclick="closeModal('metadataModal')">Cancel</button>
+                <button class="btn-primary" onclick="saveMetadataField()">Add Field</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notifications -->
+    <div id="toastContainer" class="toast-container"></div>
+
+    <script src="app.js"></script>
+</body>
+</html>
